@@ -481,3 +481,10 @@ swChecks.then(() => process.exit(fails ? 1 : 0));
   ok("cram sheet: every picture key exists in the page", all.every(c => !c.art || page.includes(`  ${c.art}: \`<svg`)));
   ok("cram sheet: cram.json is cached offline", /"cram\.json"/.test(fs.readFileSync(require("path").join(__dirname, "sw.js"), "utf8")));
 }
+
+// service worker: cache writes must be handed to event.waitUntil, or the worker can be stopped before
+// the copy is stored and the offline cache stays one deploy behind
+{
+  const sw = require("fs").readFileSync(require("path").join(__dirname, "sw.js"), "utf8");
+  ok("sw.js: every cache.put sits inside event.waitUntil", (sw.match(/cache\.put\(/g) || []).length === (sw.match(/event\.waitUntil\(caches\.open\(CACHE\)\.then\(cache => cache\.put\(/g) || []).length);
+}

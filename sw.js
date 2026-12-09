@@ -30,7 +30,8 @@ self.addEventListener("fetch", event => {
     // yesterday's engine.js or cards (2026-10-12: a new grading rule did not load until a hard reload).
     event.respondWith(fetch(event.request, { cache: "no-cache" }).then(res => {
       const copy = res.clone();
-      caches.open(CACHE).then(cache => cache.put(event.request, copy));
+      // waitUntil keeps the worker alive until the copy is stored; otherwise it can be stopped first and the offline cache stays one deploy behind
+      event.waitUntil(caches.open(CACHE).then(cache => cache.put(event.request, copy)));
       return res;
     }).catch(() => caches.match(event.request, { ignoreSearch: true })));
   } else {
